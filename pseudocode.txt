@@ -1,0 +1,250 @@
+PROGRAM APLIKASI_LAUNDRY_SEDERHANA
+
+KAMUS:
+    id          : ARRAY [100] OF INTEGER
+    nama        : ARRAY [100] OF STRING
+    berat       : ARRAY [100] OF REAL
+    total       : ARRAY [100] OF REAL
+    lunas       : ARRAY [100] OF BOOLEAN
+    status      : ARRAY [100] OF CHAR
+
+    jumlah      : INTEGER
+    idBerikut   : INTEGER
+    jalan       : BOOLEAN
+    harga       : REAL
+    pilih       : INTEGER
+    sub         : INTEGER
+    cari        : STRING
+    cariID      : INTEGER
+    ketemu      : BOOLEAN
+    uang        : REAL
+    s           : INTEGER
+    keluar      : INTEGER
+    pendapatan  : REAL
+    piutang     : REAL
+    totalBerat  : REAL
+    i           : INTEGER
+
+
+ALGORITMA:
+
+    jumlah ← 0
+    idBerikut ← 1
+    jalan ← TRUE
+    harga ← 5000
+
+    TAMPILKAN "APLIKASI LAUNDRY SEDERHANA"
+    TAMPILKAN "Harga laundry: Rp5.000/kg"
+
+    WHILE jalan = TRUE DO
+
+        TAMPILKAN "MENU UTAMA"
+        TAMPILKAN "1. Kelola Pesanan"
+        TAMPILKAN "2. Pembayaran"
+        TAMPILKAN "3. Laporan dan Keluar"
+
+        INPUT pilih
+
+        IF pilih = 1 THEN
+
+            TAMPILKAN "MENU KELOLA PESANAN"
+            TAMPILKAN "1. Tambah Pesanan"
+            TAMPILKAN "2. Lihat Pesanan"
+            TAMPILKAN "3. Cari Pesanan"
+            TAMPILKAN "4. Ubah Status"
+
+            INPUT sub
+
+            IF sub = 1 THEN
+
+                IF jumlah < 100 THEN
+
+                    id[jumlah] ← idBerikut
+
+                    INPUT nama[jumlah]
+                    INPUT berat[jumlah]
+
+                    total[jumlah] ← berat[jumlah] * harga
+                    lunas[jumlah] ← FALSE
+                    status[jumlah] ← 'P'
+
+                    TAMPILKAN "Pesanan berhasil ditambahkan"
+                    TAMPILKAN ID dan total pembayaran
+
+                    jumlah ← jumlah + 1
+                    idBerikut ← idBerikut + 1
+
+                ELSE
+                    TAMPILKAN "Kapasitas pesanan penuh"
+                ENDIF
+
+            ELSE IF sub = 2 THEN
+
+                FOR i ← 0 TO jumlah - 1 DO
+
+                    TAMPILKAN id[i]
+                    TAMPILKAN nama[i]
+                    TAMPILKAN berat[i]
+                    TAMPILKAN total[i]
+
+                    IF status[i] = 'P' THEN
+                        TAMPILKAN "Diproses"
+                    ELSE IF status[i] = 'S' THEN
+                        TAMPILKAN "Selesai"
+                    ELSE
+                        TAMPILKAN "Diambil"
+                    ENDIF
+
+                    IF lunas[i] = TRUE THEN
+                        TAMPILKAN "Lunas"
+                    ELSE
+                        TAMPILKAN "Belum Lunas"
+                    ENDIF
+
+                ENDFOR
+
+            ELSE IF sub = 3 THEN
+
+                INPUT cari
+                ketemu ← FALSE
+
+                FOR i ← 0 TO jumlah - 1 DO
+
+                    IF nama[i] = cari THEN
+                        ketemu ← TRUE
+
+                        TAMPILKAN id[i]
+                        TAMPILKAN nama[i]
+                        TAMPILKAN berat[i]
+                        TAMPILKAN total[i]
+                    ENDIF
+
+                ENDFOR
+
+                IF ketemu = FALSE THEN
+                    TAMPILKAN "Pesanan tidak ditemukan"
+                ENDIF
+
+            ELSE IF sub = 4 THEN
+
+                INPUT cariID
+                ketemu ← FALSE
+
+                FOR i ← 0 TO jumlah - 1 DO
+
+                    IF id[i] = cariID THEN
+
+                        ketemu ← TRUE
+
+                        TAMPILKAN "1. Diproses"
+                        TAMPILKAN "2. Selesai"
+                        TAMPILKAN "3. Diambil"
+
+                        INPUT s
+
+                        IF s = 1 THEN
+                            status[i] ← 'P'
+
+                        ELSE IF s = 2 THEN
+                            status[i] ← 'S'
+
+                        ELSE IF s = 3 THEN
+
+                            IF lunas[i] = TRUE AND status[i] = 'S' THEN
+                                status[i] ← 'A'
+                            ELSE
+                                TAMPILKAN "Pesanan harus lunas dan selesai"
+                            ENDIF
+
+                        ENDIF
+
+                    ENDIF
+
+                ENDFOR
+
+                IF ketemu = FALSE THEN
+                    TAMPILKAN "ID tidak ditemukan"
+                ENDIF
+
+            ENDIF
+
+        ELSE IF pilih = 2 THEN
+
+            INPUT cariID
+            ketemu ← FALSE
+
+            FOR i ← 0 TO jumlah - 1 DO
+
+                IF id[i] = cariID THEN
+
+                    ketemu ← TRUE
+
+                    IF lunas[i] = FALSE THEN
+
+                        TAMPILKAN total[i]
+                        INPUT uang
+
+                        WHILE uang < total[i] DO
+                            TAMPILKAN "Uang masih kurang"
+                            INPUT uang
+                        ENDWHILE
+
+                        TAMPILKAN "Kembalian", uang - total[i]
+
+                        lunas[i] ← TRUE
+
+                        TAMPILKAN "Pembayaran berhasil"
+
+                    ELSE
+                        TAMPILKAN "Pesanan sudah lunas"
+                    ENDIF
+
+                ENDIF
+
+            ENDFOR
+
+            IF ketemu = FALSE THEN
+                TAMPILKAN "ID tidak ditemukan"
+            ENDIF
+
+        ELSE IF pilih = 3 THEN
+
+            pendapatan ← 0
+            piutang ← 0
+            totalBerat ← 0
+
+            FOR i ← 0 TO jumlah - 1 DO
+
+                IF lunas[i] = TRUE THEN
+                    pendapatan ← pendapatan + total[i]
+                ELSE
+                    piutang ← piutang + total[i]
+                ENDIF
+
+                totalBerat ← totalBerat + berat[i]
+
+            ENDFOR
+
+            TAMPILKAN "LAPORAN LAUNDRY"
+            TAMPILKAN jumlah
+            TAMPILKAN pendapatan
+            TAMPILKAN piutang
+            TAMPILKAN totalBerat
+
+            TAMPILKAN "1. Kembali ke Menu"
+            TAMPILKAN "2. Keluar"
+
+            INPUT keluar
+
+            IF keluar = 2 THEN
+                TAMPILKAN "Terima kasih"
+                jalan ← FALSE
+            ENDIF
+
+        ELSE
+            TAMPILKAN "Pilihan tidak tersedia"
+        ENDIF
+
+    ENDWHILE
+
+ENDPROGRAM
